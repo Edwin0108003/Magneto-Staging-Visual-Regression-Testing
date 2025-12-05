@@ -1,0 +1,24 @@
+# Ignorar node_modules
+node_modules/
+
+# Ignorar archivos de screenshots (excepto si quieres versionarlos)
+# visual-comparison/*.png
+
+# Ignorar archivos de log
+*.log
+npm-debug.log*
+
+# Ignorar archivos del sistema
+.DS_Store
+Thumbs.db
+
+# Ignorar archivos de IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Ignorar archivos de prueba temporales
+test-results/
+playwright-report/
+playwright/.cache/

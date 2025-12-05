@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visual Regression Testing - Magneto HR</title>
+  <style>
+    * { 
+      margin: 0; 
+      padding: 0; 
+      box-sizing: border-box; 
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f4f6f9;
+      padding: 2rem;
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+    
+    .logo {
+      height: 32px;
+      width: auto;
+      flex-shrink: 0;
+    }
+    
+    .header-content {
+      flex: 1;
+    }
+    
+    .header h1 {
+      color: #1e3a5f;
+      font-size: 2.5rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    
+    .header p {
+      color: #64748b;
+      font-size: 1.125rem;
+    }
+    
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+    
+    .menu-card {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      border: 1px solid #e5e9f0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      transition: all 0.3s;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .menu-card.active {
+      cursor: pointer;
+    }
+    
+    .menu-card.active:hover {
+      box-shadow: 0 4px 12px rgba(30, 58, 95, 0.12);
+      transform: translateY(-4px);
+      border-color: #1e3a5f;
+    }
+    
+    .menu-card.disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    
+    .menu-card.disabled:hover {
+      transform: none;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      border-color: #e5e9f0;
+    }
+    
+    .card-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    
+    .card-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #f0f4ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 1.25rem;
+      flex-shrink: 0;
+    }
+    
+    .menu-card.active .card-icon {
+      background: #1e3a5f;
+    }
+    
+    .menu-card.disabled .card-icon {
+      background: #f8fafc;
+    }
+    
+    .card-icon svg {
+      width: 28px;
+      height: 28px;
+      stroke: #1e3a5f;
+      stroke-width: 2;
+      fill: none;
+    }
+    
+    .menu-card.active .card-icon svg {
+      stroke: white;
+    }
+    
+    .menu-card.disabled .card-icon svg {
+      stroke: #cbd5e1;
+    }
+    
+    .card-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #1e3a5f;
+      margin-bottom: 0.25rem;
+    }
+    
+    .menu-card.disabled .card-title {
+      color: #94a3b8;
+    }
+    
+    .card-badge {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+      padding: 0.375rem 0.875rem;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .badge-active {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    
+    .badge-coming {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    
+    .card-description {
+      color: #64748b;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+      margin-top: 0.75rem;
+    }
+    
+    .menu-card.disabled .card-description {
+      color: #cbd5e1;
+    }
+    
+    .footer {
+      text-align: center;
+      margin-top: 4rem;
+      padding: 2rem;
+      background: white;
+      border-radius: 12px;
+      border: 1px solid #e5e9f0;
+    }
+    
+    .footer p {
+      color: #64748b;
+      font-size: 0.9375rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .footer p:last-child {
+      margin-bottom: 0;
+      font-size: 0.875rem;
+      color: #94a3b8;
+    }
+    
+    @media (max-width: 768px) {
+      body {
+        padding: 1rem;
+      }
+      
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+      
+      .logo {
+        height: 28px;
+        min-height: 24px;
+      }
+      
+      .header h1 {
+        font-size: 1.5rem;
+      }
+      
+      .menu-grid {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+      }
+      
+      .menu-card {
+        padding: 1.5rem;
+      }
+      
+      .card-icon {
+        width: 48px;
+        height: 48px;
+      }
+      
+      .card-icon svg {
+        width: 24px;
+        height: 24px;
+      }
+      
+      .card-title {
+        font-size: 1.25rem;
+      }
+      
+      .card-badge {
+        top: 1rem;
+        right: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="./src/images/Recurso-logo.svg" alt="Magneto HR Logo" class="logo">
+      <div class="header-content">
+        <h1>Visual Regression Testing</h1>
+      </div>
+    </div>
+    
+    <div class="menu-grid">
+      <!-- Jobs - ACTIVE -->
+      <a href="./MagnetoDiferencias/JobsDiferencias/ReporteJobs.html" class="menu-card active">
+        <span class="card-badge badge-active">Disponible</span>
+        <div class="card-header">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+            </svg>
+          </div>
+        </div>
+        <h2 class="card-title">Jobs</h2>
+        <p class="card-description">Vista general, filtros y opciones del módulo de empleos. Incluye comparativas de producción vs staging en 3 viewports.</p>
+      </a>
+      
+      <!-- Candidates - DISABLED -->
+      <div class="menu-card disabled">
+        <span class="card-badge badge-coming">Próximamente</span>
+        <div class="card-header">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+        </div>
+        <h2 class="card-title">Candidates</h2>
+        <p class="card-description">Gestión completa de candidatos, perfiles, y proceso de selección. Testing automatizado de interfaz de usuario.</p>
+      </div>
+      
+      <!-- Interviews - DISABLED -->
+      <div class="menu-card disabled">
+        <span class="card-badge badge-coming">Próximamente</span>
+        <div class="card-header">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              <line x1="9" y1="10" x2="15" y2="10"/>
+              <line x1="12" y1="7" x2="12" y2="13"/>
+            </svg>
+          </div>
+        </div>
+        <h2 class="card-title">Interviews</h2>
+        <p class="card-description">Programación y gestión de entrevistas, calendarios y seguimiento de procesos de selección.</p>
+      </div>
+      
+      <!-- Premium Features - DISABLED -->
+      <div class="menu-card disabled">
+        <span class="card-badge badge-coming">Próximamente</span>
+        <div class="card-header">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+            </svg>
+          </div>
+        </div>
+        <h2 class="card-title">Premium Features</h2>
+        <p class="card-description">Funcionalidades premium y características avanzadas del sistema Magneto HR.</p>
+      </div>
+      
+      <!-- Analytics - DISABLED -->
+      <div class="menu-card disabled">
+        <span class="card-badge badge-coming">Próximamente</span>
+        <div class="card-header">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </div>
+        </div>
+        <h2 class="card-title">Analytics</h2>
+        <p class="card-description">Estadísticas, métricas y análisis detallado de datos del sistema de reclutamiento.</p>
+      </div>
+      
+      <!-- Chat - DISABLED -->
+      <div class="menu-card disabled">
+        <span class="card-badge badge-coming">Próximamente</span>
+        <div class="card-header">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+          </div>
+        </div>
+        <h2 class="card-title">Chat</h2>
+        <p class="card-description">Sistema de mensajería interna y comunicación en tiempo real entre usuarios.</p>
+      </div>
+      
+      <!-- Help - DISABLED -->
+      <div class="menu-card disabled">
+        <span class="card-badge badge-coming">Próximamente</span>
+        <div class="card-header">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+          </div>
+        </div>
+        <h2 class="card-title">Help</h2>
+        <p class="card-description">Centro de ayuda, documentación y soporte técnico para usuarios del sistema.</p>
+      </div>
+    </div>
+    
+    <div class="footer">
+      <p><strong>MAGNETOHR © 2025</strong> - Visual Regression Testing</p>
+      <p>Última actualización: 4 de diciembre, 2025</p>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reporte Visual Regression - Magneto HR Jobs</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f4f6f9;
+      padding: 2rem;
+    }
+    .container { max-width: 1600px; margin: 0 auto; }
+    
+    /* HEADER */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .back-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      background: white;
+      border: 2px solid #e5e9f0;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .back-button:hover {
+      background: #1e3a5f;
+      border-color: #1e3a5f;
+    }
+    .back-button svg {
+      width: 24px;
+      height: 24px;
+      stroke: #1e3a5f;
+      transition: stroke 0.2s;
+    }
+    .back-button:hover svg {
+      stroke: white;
+    }
+    .logo {
+      height: 32px;
+      width: auto;
+      min-height: 28px;
+    }
+    h1 {
+      color: #1e3a5f;
+      flex: 1;
+      font-size: 2rem;
+      font-weight: 600;
+      margin: 0;
+    }
+    
+    /* TABS */
+    .tabs-container {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      border: 1px solid #e5e9f0;
+    }
+    .tabs-header {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 2px solid #e5e9f0;
+      margin-bottom: 1.5rem;
+    }
+    .tab-button {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      background: transparent;
+      color: #64748b;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+      margin-bottom: -2px;
+    }
+    .tab-button:hover {
+      color: #1e3a5f;
+      background: #f8fafc;
+    }
+    .tab-button.active {
+      color: #1e3a5f;
+      border-bottom-color: #1e3a5f;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    
+    .summary {
+      margin-bottom: 2rem;
+    }
+    .summary h2 { 
+      color: #1e3a5f; 
+      margin-bottom: 1.5rem;
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+    }
+    .stat-card {
+      background: white;
+      padding: 1.75rem;
+      border-radius: 12px;
+      border: 1px solid #e5e9f0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+    .stat-card:hover {
+      box-shadow: 0 4px 12px rgba(30, 58, 95, 0.12);
+      transform: translateY(-2px);
+      border-color: #1e3a5f;
+    }
+    .stat-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #f0f4ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .stat-icon svg {
+      width: 28px;
+      height: 28px;
+      stroke: #1e3a5f;
+      stroke-width: 2;
+      fill: none;
+    }
+    .stat-content {
+      flex: 1;
+      text-align: left;
+    }
+    .stat-value { 
+      font-size: 2rem; 
+      font-weight: 700; 
+      color: #1e3a5f;
+      margin-bottom: 0.25rem;
+      line-height: 1;
+    }
+    .stat-label { 
+      color: #64748b; 
+      font-size: 0.875rem;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    .comparison-section {
+      background: white;
+      border-radius: 8px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      border: 1px solid #e5e9f0;
+    }
+    .viewport-title {
+      font-size: 1.5rem;
+      color: #1e3a5f;
+      margin-bottom: 1.5rem;
+      padding: 1rem;
+      border-bottom: 2px solid #e5e9f0;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      background: #f8fafc;
+      border-radius: 8px 8px 0 0;
+      transition: background 0.2s;
+    }
+    .viewport-title:hover {
+      background: #f1f5f9;
+    }
+    .viewport-title .title-content {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex: 1;
+    }
+    .viewport-title .chevron {
+      width: 24px;
+      height: 24px;
+      stroke: #1e3a5f;
+      transition: transform 0.3s ease;
+    }
+    .viewport-title.collapsed .chevron {
+      transform: rotate(-90deg);
+    }
+    .viewport-content {
+      max-height: 5000px;
+      opacity: 1;
+      overflow: hidden;
+      transition: max-height 0.4s ease, opacity 0.3s ease, margin-bottom 0.4s ease;
+      margin-bottom: 1.5rem;
+    }
+    .viewport-content.collapsed {
+      max-height: 0;
+      opacity: 0;
+      margin-bottom: 0;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .badge-success { 
+      background: #d1fae5; 
+      color: #065f46;
+    }
+    .badge-warning { 
+      background: #fed7aa; 
+      color: #92400e;
+    }
+    .images-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    .image-container { text-align: center; }
+    .image-label {
+      font-weight: 600;
+      color: #1e3a5f;
+      margin-bottom: 0.75rem;
+      font-size: 1rem;
+    }
+    .image-wrapper {
+      border: 2px solid #e5e9f0;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #f8fafc;
+      transition: all 0.2s;
+      cursor: pointer;
+      position: relative;
+    }
+    .image-wrapper img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .comparison-section:first-of-type .image-wrapper {
+      max-height: 400px;
+    }
+    .comparison-section:first-of-type .image-wrapper img {
+      object-fit: cover;
+      object-position: top;
+      height: 400px;
+    }
+    .image-wrapper:hover {
+      border-color: #1e3a5f;
+      box-shadow: 0 4px 12px rgba(30, 58, 95, 0.15);
+    }
+    .footer {
+      text-align: center;
+      color: #64748b;
+      margin-top: 3rem;
+      padding: 1.5rem;
+      font-size: 0.9rem;
+    }
+    .lightbox {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.95);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+    }
+    .lightbox.active {
+      display: flex;
+    }
+    .lightbox-content {
+      position: relative;
+      width: 95vw;
+      height: 95vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lightbox-wrapper {
+      flex-shrink: 0;
+      transition: transform 0.1s ease-out;
+    }
+    .lightbox-image {
+      display: block;
+      cursor: zoom-in;
+      user-select: none;
+    }
+    .lightbox-image.zoomed {
+      cursor: grab;
+    }
+    .lightbox-image.zoomed:active {
+      cursor: grabbing;
+    }
+    .lightbox-image.zoom-max {
+      cursor: zoom-out;
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: white;
+      border: none;
+      width: 45px;
+      height: 45px;
+      border-radius: 8px;
+      font-size: 24px;
+      cursor: pointer;
+      z-index: 10000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      transition: all 0.2s;
+      color: #1e3a5f;
+      font-weight: 600;
+    }
+    .lightbox-close:hover {
+      background: #1e3a5f;
+      color: white;
+    }
+    .lightbox-nav {
+      position: absolute;
+      background: white;
+      border: none;
+      width: 45px;
+      height: 45px;
+      border-radius: 8px;
+      font-size: 28px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      transition: all 0.2s;
+      z-index: 10000;
+      color: #1e3a5f;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lightbox-nav:hover {
+      background: #1e3a5f;
+      color: white;
+    }
+    .lightbox-prev {
+      left: 20px;
+    }
+    .lightbox-next {
+      right: 20px;
+    }
+    .lightbox-counter {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: white;
+      padding: 0.6rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      color: #1e3a5f;
+      z-index: 10000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .lightbox-title {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: white;
+      padding: 0.6rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      color: #1e3a5f;
+      z-index: 10000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .info-text {
+      color: #64748b;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+    }
+    
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      
+      .logo {
+        height: 28px;
+        min-height: 24px;
+      }
+      
+      h1 {
+        font-size: 1.5rem;
+      }
+      
+      .tabs-header {
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      
+      .tab-button {
+        width: 100%;
+        text-align: center;
+      }
+      
+      .stats {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      
+      .images-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <a href="../../index.html" class="back-button" title="Regresar al inicio">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+      </a>
+      <img src="../../src/images/Recurso-logo.svg" alt="Magneto HR Logo" class="logo">
+      <h1>Visual Regression Testing - Jobs</h1>
+    </div>
+    
+    <div class="tabs-container">
+      <div class="tabs-header">
+        
+          <button class="tab-button active" onclick="switchTab('vista-general')">
+            Vista General
+          </button>
+        
+          <button class="tab-button " onclick="switchTab('filtros-1')">
+            Filtros
+          </button>
+        
+          <button class="tab-button " onclick="switchTab('opciones')">
+            Opciones
+          </button>
+        
+      </div>
+      
+      
+        <div class="tab-content active" id="tab-vista-general">
+          <div class="summary">
+            <h2>Dashboard - Vista General</h2>
+            <div class="stats">
+              <div class="stat-card">
+                <div class="stat-icon">
+                  <svg viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1"/>
+                  </svg>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-value">3</div>
+                  <div class="stat-label">Viewports<br>Comparados</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon">
+                  <svg viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-value">0</div>
+                  <div class="stat-label">Tests<br>Aceptables</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                  </svg>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-value">3</div>
+                  <div class="stat-label">Tests que Requieren<br>Revisión</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    <polyline points="7.5 4.21 12 6.81 16.5 4.21"/>
+                    <polyline points="7.5 19.79 7.5 14.6 3 12"/>
+                    <polyline points="21 12 16.5 14.6 16.5 19.79"/>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                    <line x1="12" y1="22.08" x2="12" y2="12"/>
+                  </svg>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-value">119,389</div>
+                  <div class="stat-label">Píxeles con<br>Diferencias</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          
+            <div class="comparison-section">
+              <div class="viewport-title collapsed" onclick="toggleViewport(this)">
+                <div class="title-content">
+                  <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                  <span>Desktop</span>
+                </div>
+                <span class="status-badge badge-warning">
+                  ⚠ REVISAR
+                </span>
+              </div>
+              <div class="viewport-content collapsed">
+                <p class="info-text">
+                  <strong>Diferencia:</strong> 2.83% 
+                  (72,277 de 2,549,760 píxeles)
+                </p>
+                <div class="images-grid">
+                  <div class="image-container">
+                    <div class="image-label">Producción (Baseline)</div>
+                    <div class="image-wrapper" onclick="openLightbox('vista-general', 0, 0)">
+                      <img src="..\..\MagnetoAppBaseline\JobsBaseline\JobsVistaGeneral\Desktop\MagnetoAppBaseline_JobsBaseline_JobsVistaGeneral_Desktop.png" alt="Baseline Desktop">
+                    </div>
+                  </div>
+                  <div class="image-container">
+                    <div class="image-label">Staging</div>
+                    <div class="image-wrapper" onclick="openLightbox('vista-general', 0, 1)">
+                      <img src="..\..\MagnetoStaging\JobsStaging\JobsVistaGeneral\Desktop\MagnetoStaging_JobsBaseline_JobsVistaGeneral_Desktop.png" alt="Staging Desktop">
+                    </div>
+                  </div>
+                  <div class="image-container">
+                    <div class="image-label">Diferencias</div>
+                    <div class="image-wrapper" onclick="openLightbox('vista-general', 0, 2)">
+                      <img src="JobsVistaGeneral\Desktop\MagnetoDiferencias_JobsDiferencias_JobsVistaGeneral_Desktop.png" alt="Diff Desktop">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          
+            <div class="comparison-section">
+              <div class="viewport-title collapsed" onclick="toggleViewport(this)">
+                <div class="title-content">
+                  <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                  <span>Tablet</span>
+                </div>
+                <span class="status-badge badge-warning">
+                  ⚠ REVISAR
+                </span>
+              </div>
+              <div class="viewport-content collapsed">
+                <p class="info-text">
+                  <strong>Diferencia:</strong> 2.46% 
+                  (23,322 de 949,248 píxeles)
+                </p>
+                <div class="images-grid">
+                  <div class="image-container">
+                    <div class="image-label">Producción (Baseline)</div>
+                    <div class="image-wrapper" onclick="openLightbox('vista-general', 1, 0)">
+                      <img src="..\..\MagnetoAppBaseline\JobsBaseline\JobsVistaGeneral\Tablet\MagnetoAppBaseline_JobsBaseline_JobsVistaGeneral_Tablet.png" alt="Baseline Tablet">
+                    </div>
+                  </div>
+                  <div class="image-container">
+                    <div class="image-label">Staging</div>
+                    <div class="image-wrapper" onclick="openLightbox('vista-general', 1, 1)">
+                      <img src="..\..\MagnetoStaging\JobsStaging\JobsVistaGeneral\Tablet\MagnetoStaging_JobsBaseline_JobsVistaGeneral_Tablet.png" alt="Staging Tablet">
+                    </div>
+                  </div>
+                  <div class="image-container">
+                    <div class="image-label">Diferencias</div>
+                    <div class="image-wrapper" onclick="openLightbox('vista-general', 1, 2)">
+                      <img src="JobsVistaGeneral\Tablet\MagnetoDiferencias_JobsDiferencias_JobsVistaGeneral_Tablet.png" alt="Diff Tablet">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          
+            <div class="comparison-section">
+              <div class="viewport-title collapsed" onclick="toggleViewport(this)">
+                <div class="title-content">
+                  <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                  <span>Movil</span>
+                </div>
+                <span class="status-badge badge-warning">
+                  ⚠ REVISAR
+                </span>
+              </div>
+              <div class="viewport-content collapsed">
+                <p class="info-text">
+                  <strong>Diferencia:</strong> 3.36% 
+                  (23,790 de 708,375 píxeles)
+                </p>
+                <div class="images-grid">
+                  <div class="image-container">
+                    <div class="image-label">Producción (Baseline)</div>
+                    <div class="image-wrapper" onclick="openLightbox('vista-general', 2, 0)">
+                      <img src="..\..\MagnetoAppBaseline\JobsBaseline\JobsVistaGeneral\Movil\MagnetoAppBaseline_JobsBaseline_JobsVistaGeneral_Movil.png" alt="Baseline Movil">
+                    </div>
+                  </div>
+                  <div class="image-container">
+                    <div class="image-label">Staging</div>
+                    <div class="image-wrapper" onclick="openLightbox('vista-general', 2, 1)">
+                      <img src="..\..\MagnetoStaging\JobsStaging\JobsVistaGeneral\Movil\MagnetoStaging_JobsBaseline_JobsVistaGeneral_Movil.png" alt="Staging Movil">
+                    </div>
+                  </div>
+                  <div class="image-container">
+                    <div class="image-label">Diferencias</div>
+                    <div class="image-wrapper" onclick="openLightbox('vista-general', 2, 2)">
+                      <img src="JobsVistaGeneral\Movil\MagnetoDiferencias_JobsDiferencias_JobsVistaGeneral_Movil.png" alt="Diff Movil">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          
+        </div>
+      
+        <div class="tab-content " id="tab-filtros-1">
+          <div class="summary">
+            <h2>Dashboard - Filtros</h2>
+            <div class="stats">
+              <div class="stat-card">
+                <div class="stat-icon">
+                  <svg viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1"/>
+                  </svg>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-value">3</div>
+                  <div class="stat-label">Viewports<br>Comparados</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon">
+                  <svg viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-value">0</div>
+                  <div class="stat-label">Tests<br>Aceptables</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                  </svg>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-value">3</div>
+                  <div class="stat-label">Tests que Requieren<br>Revisión</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    <polyline points="7.5 4.21 12 6.81 16.5 4.21"/>
+                    <polyline points="7.5 19.79 7.5 14.6 3 12"/>
+                    <polyline points="21 12 16.5 14.6 16.5 19.79"/>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                    <line x1="12" y1="22.08" x2="12" y2="12"/>
+                  </svg>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-value">120,811</div>
+                  <div class="stat-label">Píxeles con<br>Diferencias</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          
+            <div class="comparison-section">
+              <div class="viewport-title collapsed" onclick="toggleViewport(this)">
+                <div class="title-content">
+                  <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                  <span>Desktop</span>
+                </div>
+                <span class="status-badge badge-warning">
+                  ⚠ REVISAR
+                </span>
+              </div>
+              <div class="viewport-content collapsed">
+                <p class="info-text">
+                  <strong>Diferencia:</strong> 2.95% 
+                  (75,329 de 2,549,760 píxeles)
+                </p>
+                <div class="images-grid">
+                  <div class="image-container">
+                    <div class="image-label">Producción (Baseline)</div>
+                    <div class="image-wrapper" onclick="openLightbox('filtros-1', 0, 0)">
+                      <img src="..\..\MagnetoAppBaseline\JobsBaseline\JobsFiltros1\Desktop\MagnetoAppBaseline_JobsBaseline_JobsFiltros1_Desktop.png" alt="Baseline Desktop">
+                    </div>
+                  </div>
+                  <div class="image-container">
+                    <div class="image-label">Staging</div>
+                    <div class="image-wrapper" onclick="openLightbox('filtros-1', 0, 1)">
+                      <img src="..\..\MagnetoStaging\JobsStaging\JobsFiltros1\Desktop\MagnetoStaging_JobsBaseline_JobsFiltros1_Desktop.png" alt="Staging Desktop">
+                    </div>
+                  </div>
+                  <div class="image-container">
+                    <div class="image-label">Diferencias</div>
+                    <div class="image-wrapper" onclick="openLightbox('filtros-1', 0, 2)">
+                      <img src="JobsFiltros1\Desktop\MagnetoDiferencias_JobsDiferencias_JobsFiltros1_Desktop.png" alt="Diff Desktop">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          
+            <div class="comparison-section">
+              <div class="viewport-title collapsed" onclick="toggleViewport(this)">
+                <div class="title-content">
+                  <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                  <span>Tablet</span>
+                </div>
+                <span class="status-badge badge-warning">
+                  ⚠ REVISAR
+                </span>
+              </div>
+              <div class="viewport-content collapsed">
+                <p class="info-text">
+                  <strong>Diferencia:</strong> 2.32% 
+                  (21,990 de 949,248 píxeles)
+                </p>
+                <div class="images-grid">
+                  <div class="image-container">
+                    <div class="image-label">Producción (Baseline)</div>
+                    <div class="image-wrapper" onclick="openLightbox('filtros-1', 1, 0)">
+                      <img src="..\..\MagnetoAppBaseline\JobsBaseline\JobsFiltros1\Tablet\MagnetoAppBaseline_JobsBaseline_JobsFiltros1_Tablet.png" alt="Baseline Tablet">
+                    </div>
+                  </div>
+                  <div class="image-container">
+                    <div class="image-label">Staging</div>
+                    <div class="image-wrapper" onclick="openLightbox('filtros-1', 1, 1)">
+                      <img src="..\..\MagnetoStaging\JobsStaging\JobsFiltros1\Tablet\MagnetoStaging_JobsBaseline_JobsFiltros1_Tablet.png" alt="Staging Tablet">
+                    </div>
+                  </div>
+                  <div class="image-container">
+                    <div class="image-label">Diferencias</div>
+                    <div class="image-wrapper" onclick="openLightbox('filtros-1', 1, 2)">
+                      <img src="JobsFiltros1\Tablet\MagnetoDiferencias_JobsDiferencias_JobsFiltros1_Tablet.png" alt="Diff Tablet">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          
+            <div class="comparison-section">
+              <div class="viewport-title collapsed" onclick="toggleViewport(this)">
+                <div class="title-content">
+                  <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                  <span>Movil</span>
+                </div>
+                <span class="status-badge badge-warning">
+                  ⚠ REVISAR
+                </span>
+              </div>
+              <div class="viewport-content collapsed">
+                <p class="info-text">
+                  <strong>Diferencia:</strong> 3.32% 
+                  (23,492 de 708,375 píxeles)
+                </p>
+                <div class="images-grid">
+                  <div class="image-container">
+                    <div class="image-label">Producción (Baseline)</div>
+                    <div class="image-wrapper" onclick="openLightbox('filtros-1', 2, 0)">
+                      <img src="..\..\MagnetoAppBaseline\JobsBaseline\JobsFiltros1\Movil\MagnetoAppBaseline_JobsBaseline_JobsFiltros1_Movil.png" alt="Baseline Movil">
+                    </div>
+                  </div>
+                  <div class="image-container">
+                    <div class="image-label">Staging</div>
+                    <div class="image-wrapper" onclick="openLightbox('filtros-1', 2, 1)">
+                      <img src="..\..\MagnetoStaging\JobsStaging\JobsFiltros1\Movil\MagnetoStaging_JobsBaseline_JobsFiltros1_Movil.png" alt="Staging Movil">
+                    </div>
+                  </div>
+                  <div class="image-container">
+                    <div class="image-label">Diferencias</div>
+                    <div class="image-wrapper" onclick="openLightbox('filtros-1', 2, 2)">
+                      <img src="JobsFiltros1\Movil\MagnetoDiferencias_JobsDiferencias_JobsFiltros1_Movil.png" alt="Diff Movil">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          
+        </div>
+      
+        <div class="tab-content " id="tab-opciones">
+          <div class="summary">
+            <h2>Dashboard - Opciones</h2>
+            <div class="stats">
+              <div class="stat-card">
+                <div class="stat-icon">
+                  <svg viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1"/>
+                  </svg>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-value">3</div>
+                  <div class="stat-label">Viewports<br>Comparados</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon">
+                  <svg viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-value">0</div>
+                  <div class="stat-label">Tests<br>Aceptables</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                  </svg>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-value">3</div>
+                  <div class="stat-label">Tests que Requieren<br>Revisión</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    <polyline points="7.5 4.21 12 6.81 16.5 4.21"/>
+                    <polyline points="7.5 19.79 7.5 14.6 3 12"/>
+                    <polyline points="21 12 16.5 14.6 16.5 19.79"/>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                    <line x1="12" y1="22.08" x2="12" y2="12"/>
+                  </svg>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-value">119,391</div>
+                  <div class="stat-label">Píxeles con<br>Diferencias</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          
+            <div class="comparison-section">
+              <div class="viewport-title collapsed" onclick="toggleViewport(this)">
+                <div class="title-content">
+                  <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                  <span>Desktop</span>
+                </div>
+                <span class="status-badge badge-warning">
+                  ⚠ REVISAR
+                </span>
+              </div>
+              <div class="viewport-content collapsed">
+                <p class="info-text">
+                  <strong>Diferencia:</strong> 2.83% 
+                  (72,279 de 2,549,760 píxeles)
+                </p>
+                <div class="images-grid">
+                  <div class="image-container">
+                    <div class="image-label">Producción (Baseline)</div>
+                    <div class="image-wrapper" onclick="openLightbox('opciones', 0, 0)">
+                      <img src="..\..\MagnetoAppBaseline\JobsBaseline\JobsOpciones\Desktop\MagnetoAppBaseline_JobsBaseline_JobsFiltros1_Desktop.png" alt="Baseline Desktop">
+                    </div>
+                  </div>
+                  <div class="image-container">
+                    <div class="image-label">Staging</div>
+                    <div class="image-wrapper" onclick="openLightbox('opciones', 0, 1)">
+                      <img src="..\..\MagnetoStaging\JobsStaging\JobsOpciones\Desktop\MagnetoStaging_JobsBaseline_JobsFiltros1_Desktop.png" alt="Staging Desktop">
+                    </div>
+                  </div>
+                  <div class="image-container">
+                    <div class="image-label">Diferencias</div>
+                    <div class="image-wrapper" onclick="openLightbox('opciones', 0, 2)">
+                      <img src="JobsOpciones\Desktop\MagnetoDiferencias_JobsDiferencias_JobsFiltros1_Desktop.png" alt="Diff Desktop">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          
+            <div class="comparison-section">
+              <div class="viewport-title collapsed" onclick="toggleViewport(this)">
+                <div class="title-content">
+                  <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                  <span>Tablet</span>
+                </div>
+                <span class="status-badge badge-warning">
+                  ⚠ REVISAR
+                </span>
+              </div>
+              <div class="viewport-content collapsed">
+                <p class="info-text">
+                  <strong>Diferencia:</strong> 2.46% 
+                  (23,322 de 949,248 píxeles)
+                </p>
+                <div class="images-grid">
+                  <div class="image-container">
+                    <div class="image-label">Producción (Baseline)</div>
+                    <div class="image-wrapper" onclick="openLightbox('opciones', 1, 0)">
+                      <img src="..\..\MagnetoAppBaseline\JobsBaseline\JobsOpciones\Tablet\MagnetoAppBaseline_JobsBaseline_JobsFiltros1_Tablet.png" alt="Baseline Tablet">
+                    </div>
+                  </div>
+                  <div class="image-container">
+                    <div class="image-label">Staging</div>
+                    <div class="image-wrapper" onclick="openLightbox('opciones', 1, 1)">
+                      <img src="..\..\MagnetoStaging\JobsStaging\JobsOpciones\Tablet\MagnetoStaging_JobsBaseline_JobsFiltros1_Tablet.png" alt="Staging Tablet">
+                    </div>
+                  </div>
+                  <div class="image-container">
+                    <div class="image-label">Diferencias</div>
+                    <div class="image-wrapper" onclick="openLightbox('opciones', 1, 2)">
+                      <img src="JobsOpciones\Tablet\MagnetoDiferencias_JobsDiferencias_JobsFiltros1_Tablet.png" alt="Diff Tablet">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          
+            <div class="comparison-section">
+              <div class="viewport-title collapsed" onclick="toggleViewport(this)">
+                <div class="title-content">
+                  <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                  <span>Movil</span>
+                </div>
+                <span class="status-badge badge-warning">
+                  ⚠ REVISAR
+                </span>
+              </div>
+              <div class="viewport-content collapsed">
+                <p class="info-text">
+                  <strong>Diferencia:</strong> 3.36% 
+                  (23,790 de 708,375 píxeles)
+                </p>
+                <div class="images-grid">
+                  <div class="image-container">
+                    <div class="image-label">Producción (Baseline)</div>
+                    <div class="image-wrapper" onclick="openLightbox('opciones', 2, 0)">
+                      <img src="..\..\MagnetoAppBaseline\JobsBaseline\JobsOpciones\Movil\MagnetoAppBaseline_JobsBaseline_JobsFiltros1_Movil.png" alt="Baseline Movil">
+                    </div>
+                  </div>
+                  <div class="image-container">
+                    <div class="image-label">Staging</div>
+                    <div class="image-wrapper" onclick="openLightbox('opciones', 2, 1)">
+                      <img src="..\..\MagnetoStaging\JobsStaging\JobsOpciones\Movil\MagnetoStaging_JobsBaseline_JobsFiltros1_Movil.png" alt="Staging Movil">
+                    </div>
+                  </div>
+                  <div class="image-container">
+                    <div class="image-label">Diferencias</div>
+                    <div class="image-wrapper" onclick="openLightbox('opciones', 2, 2)">
+                      <img src="JobsOpciones\Movil\MagnetoDiferencias_JobsDiferencias_JobsFiltros1_Movil.png" alt="Diff Movil">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          
+        </div>
+      
+    </div>
+    
+    <div class="footer">
+      <p>Generado: 4/12/2025, 22:06:33</p>
+      <p>MAGNETOHR © 2025 - Visual Regression Testing</p>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+    <button class="lightbox-close" onclick="closeLightbox(event)">✕</button>
+    <button class="lightbox-nav lightbox-prev" onclick="navigateLightbox(event, -1)">‹</button>
+    <button class="lightbox-nav lightbox-next" onclick="navigateLightbox(event, 1)">›</button>
+    <div class="lightbox-title" id="lightboxTitle"></div>
+    <div class="lightbox-counter" id="lightboxCounter"></div>
+    <div class="lightbox-content">
+      <div class="lightbox-wrapper">
+        <img class="lightbox-image" id="lightboxImage" src="" alt="">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const allImageGroups = {"vista-general":[[{"src":"..\\..\\MagnetoAppBaseline\\JobsBaseline\\JobsVistaGeneral\\Desktop\\MagnetoAppBaseline_JobsBaseline_JobsVistaGeneral_Desktop.png","title":"Desktop - Baseline (Producción)"},{"src":"..\\..\\MagnetoStaging\\JobsStaging\\JobsVistaGeneral\\Desktop\\MagnetoStaging_JobsBaseline_JobsVistaGeneral_Desktop.png","title":"Desktop - Staging"},{"src":"JobsVistaGeneral\\Desktop\\MagnetoDiferencias_JobsDiferencias_JobsVistaGeneral_Desktop.png","title":"Desktop - Diferencias"}],[{"src":"..\\..\\MagnetoAppBaseline\\JobsBaseline\\JobsVistaGeneral\\Tablet\\MagnetoAppBaseline_JobsBaseline_JobsVistaGeneral_Tablet.png","title":"Tablet - Baseline (Producción)"},{"src":"..\\..\\MagnetoStaging\\JobsStaging\\JobsVistaGeneral\\Tablet\\MagnetoStaging_JobsBaseline_JobsVistaGeneral_Tablet.png","title":"Tablet - Staging"},{"src":"JobsVistaGeneral\\Tablet\\MagnetoDiferencias_JobsDiferencias_JobsVistaGeneral_Tablet.png","title":"Tablet - Diferencias"}],[{"src":"..\\..\\MagnetoAppBaseline\\JobsBaseline\\JobsVistaGeneral\\Movil\\MagnetoAppBaseline_JobsBaseline_JobsVistaGeneral_Movil.png","title":"Movil - Baseline (Producción)"},{"src":"..\\..\\MagnetoStaging\\JobsStaging\\JobsVistaGeneral\\Movil\\MagnetoStaging_JobsBaseline_JobsVistaGeneral_Movil.png","title":"Movil - Staging"},{"src":"JobsVistaGeneral\\Movil\\MagnetoDiferencias_JobsDiferencias_JobsVistaGeneral_Movil.png","title":"Movil - Diferencias"}]],"filtros-1":[[{"src":"..\\..\\MagnetoAppBaseline\\JobsBaseline\\JobsFiltros1\\Desktop\\MagnetoAppBaseline_JobsBaseline_JobsFiltros1_Desktop.png","title":"Desktop - Baseline (Producción)"},{"src":"..\\..\\MagnetoStaging\\JobsStaging\\JobsFiltros1\\Desktop\\MagnetoStaging_JobsBaseline_JobsFiltros1_Desktop.png","title":"Desktop - Staging"},{"src":"JobsFiltros1\\Desktop\\MagnetoDiferencias_JobsDiferencias_JobsFiltros1_Desktop.png","title":"Desktop - Diferencias"}],[{"src":"..\\..\\MagnetoAppBaseline\\JobsBaseline\\JobsFiltros1\\Tablet\\MagnetoAppBaseline_JobsBaseline_JobsFiltros1_Tablet.png","title":"Tablet - Baseline (Producción)"},{"src":"..\\..\\MagnetoStaging\\JobsStaging\\JobsFiltros1\\Tablet\\MagnetoStaging_JobsBaseline_JobsFiltros1_Tablet.png","title":"Tablet - Staging"},{"src":"JobsFiltros1\\Tablet\\MagnetoDiferencias_JobsDiferencias_JobsFiltros1_Tablet.png","title":"Tablet - Diferencias"}],[{"src":"..\\..\\MagnetoAppBaseline\\JobsBaseline\\JobsFiltros1\\Movil\\MagnetoAppBaseline_JobsBaseline_JobsFiltros1_Movil.png","title":"Movil - Baseline (Producción)"},{"src":"..\\..\\MagnetoStaging\\JobsStaging\\JobsFiltros1\\Movil\\MagnetoStaging_JobsBaseline_JobsFiltros1_Movil.png","title":"Movil - Staging"},{"src":"JobsFiltros1\\Movil\\MagnetoDiferencias_JobsDiferencias_JobsFiltros1_Movil.png","title":"Movil - Diferencias"}]],"opciones":[[{"src":"..\\..\\MagnetoAppBaseline\\JobsBaseline\\JobsOpciones\\Desktop\\MagnetoAppBaseline_JobsBaseline_JobsFiltros1_Desktop.png","title":"Desktop - Baseline (Producción)"},{"src":"..\\..\\MagnetoStaging\\JobsStaging\\JobsOpciones\\Desktop\\MagnetoStaging_JobsBaseline_JobsFiltros1_Desktop.png","title":"Desktop - Staging"},{"src":"JobsOpciones\\Desktop\\MagnetoDiferencias_JobsDiferencias_JobsFiltros1_Desktop.png","title":"Desktop - Diferencias"}],[{"src":"..\\..\\MagnetoAppBaseline\\JobsBaseline\\JobsOpciones\\Tablet\\MagnetoAppBaseline_JobsBaseline_JobsFiltros1_Tablet.png","title":"Tablet - Baseline (Producción)"},{"src":"..\\..\\MagnetoStaging\\JobsStaging\\JobsOpciones\\Tablet\\MagnetoStaging_JobsBaseline_JobsFiltros1_Tablet.png","title":"Tablet - Staging"},{"src":"JobsOpciones\\Tablet\\MagnetoDiferencias_JobsDiferencias_JobsFiltros1_Tablet.png","title":"Tablet - Diferencias"}],[{"src":"..\\..\\MagnetoAppBaseline\\JobsBaseline\\JobsOpciones\\Movil\\MagnetoAppBaseline_JobsBaseline_JobsFiltros1_Movil.png","title":"Movil - Baseline (Producción)"},{"src":"..\\..\\MagnetoStaging\\JobsStaging\\JobsOpciones\\Movil\\MagnetoStaging_JobsBaseline_JobsFiltros1_Movil.png","title":"Movil - Staging"},{"src":"JobsOpciones\\Movil\\MagnetoDiferencias_JobsDiferencias_JobsFiltros1_Movil.png","title":"Movil - Diferencias"}]]};
+
+    let currentComponent = 'vista-general';
+    let currentGroup = 0;
+    let currentImage = 0;
+    let scale = 1;
+    let translateX = 0;
+    let translateY = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+    let lastTranslateX = 0;
+    let lastTranslateY = 0;
+
+    function switchTab(componentKey) {
+      document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      
+      event.target.classList.add('active');
+      document.getElementById('tab-' + componentKey).classList.add('active');
+      
+      currentComponent = componentKey;
+    }
+
+    function toggleViewport(element) {
+      element.classList.toggle('collapsed');
+      const content = element.nextElementSibling;
+      content.classList.toggle('collapsed');
+    }
+
+    function openLightbox(componentKey, groupIndex, imageIndex) {
+      currentComponent = componentKey;
+      currentGroup = groupIndex;
+      currentImage = imageIndex;
+      updateLightbox();
+      document.getElementById('lightbox').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox(event) {
+      if (event.target === event.currentTarget || event.target.classList.contains('lightbox-close')) {
+        document.getElementById('lightbox').classList.remove('active');
+        document.body.style.overflow = 'auto';
+      }
+    }
+
+    function navigateLightbox(event, direction) {
+      event.stopPropagation();
+      currentImage += direction;
+      const imageGroups = allImageGroups[currentComponent];
+      if (currentImage < 0) currentImage = imageGroups[currentGroup].length - 1;
+      if (currentImage >= imageGroups[currentGroup].length) currentImage = 0;
+      updateLightbox();
+    }
+
+    function updateLightbox() {
+      const imageGroups = allImageGroups[currentComponent];
+      const image = imageGroups[currentGroup][currentImage];
+      const imgElement = document.getElementById('lightboxImage');
+      const container = document.querySelector('.lightbox-content');
+      const wrapper = document.querySelector('.lightbox-wrapper');
+      
+      imgElement.onload = function() {
+        const naturalWidth = imgElement.naturalWidth;
+        const naturalHeight = imgElement.naturalHeight;
+        const containerWidth = container.clientWidth;
+        const containerHeight = container.clientHeight;
+        
+        const scaleToFit = Math.min(
+          containerWidth / naturalWidth,
+          containerHeight / naturalHeight,
+          1
+        );
+        
+        const displayWidth = naturalWidth * scaleToFit;
+        const displayHeight = naturalHeight * scaleToFit;
+        
+        imgElement.style.width = displayWidth + 'px';
+        imgElement.style.height = displayHeight + 'px';
+        
+        wrapper.style.transform = 'translate(' + translateX + 'px, ' + translateY + 'px) scale(' + scale + ')';
+        
+        if (scale > 1) {
+          imgElement.classList.add('zoomed');
+          if (scale >= 2.5) {
+            imgElement.classList.add('zoom-max');
+          } else {
+            imgElement.classList.remove('zoom-max');
+          }
+        } else {
+          imgElement.classList.remove('zoomed');
+          imgElement.classList.remove('zoom-max');
+        }
+      };
+      
+      imgElement.src = image.src;
+      document.getElementById('lightboxTitle').textContent = image.title;
+      document.getElementById('lightboxCounter').textContent = 
+        (currentImage + 1) + ' / ' + imageGroups[currentGroup].length;
+    }
+
+    const imgElement = document.getElementById('lightboxImage');
+    const container = document.querySelector('.lightbox-content');
+
+    imgElement.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!isDragging) {
+        if (scale === 1) {
+          scale = 1.5;
+        } else if (scale === 1.5) {
+          scale = 2.5;
+        } else {
+          scale = 1;
+          translateX = 0;
+          translateY = 0;
+        }
+        updateLightbox();
+      }
+    });
+
+    imgElement.addEventListener('mousedown', (e) => {
+      if (scale > 1) {
+        isDragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        lastTranslateX = translateX;
+        lastTranslateY = translateY;
+        e.preventDefault();
+      }
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      e.preventDefault();
+      
+      const deltaX = e.clientX - startX;
+      const deltaY = e.clientY - startY;
+      
+      translateX = lastTranslateX + deltaX;
+      translateY = lastTranslateY + deltaY;
+      
+      const wrapper = document.querySelector('.lightbox-wrapper');
+      wrapper.style.transform = 'translate(' + translateX + 'px, ' + translateY + 'px) scale(' + scale + ')';
+    });
+
+    document.addEventListener('mouseup', () => {
+      setTimeout(() => {
+        isDragging = false;
+      }, 100);
+    });
+
+    container.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      
+      const delta = e.deltaY > 0 ? -0.2 : 0.2;
+      const newScale = Math.max(1, Math.min(3, scale + delta));
+      
+      if (newScale !== scale) {
+        scale = newScale;
+        if (scale === 1) {
+          translateX = 0;
+          translateY = 0;
+        }
+        updateLightbox();
+      }
+    });
+
+    container.addEventListener('keydown', (e) => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
+        e.preventDefault();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('lightbox').classList.contains('active')) return;
+      
+      if (e.key === 'Escape') {
+        document.getElementById('lightbox').classList.remove('active');
+        document.body.style.overflow = 'auto';
+      } else if (e.key === 'ArrowLeft') {
+        navigateLightbox(e, -1);
+      } else if (e.key === 'ArrowRight') {
+        navigateLightbox(e, 1);
+      }
+    });
+  </script>
+</body>
+</html>
