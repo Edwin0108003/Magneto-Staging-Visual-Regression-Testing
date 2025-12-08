@@ -34,22 +34,22 @@ const CONFIG = {
         staging: './MagnetoStaging/JobsStaging/JobsVistaGeneral',
         diff: './MagnetoDiferencias/JobsDiferencias/JobsVistaGeneral'
       },
-      captureAction: async (page) => {
+      captureAction: async (page, envName) => {
         console.log(`   📋 Capturando vista general completa...`);
-        await page.waitForTimeout(3000);
+        await page.waitForTimeout(1500);
         await page.evaluate(async () => {
           await new Promise((resolve) => {
             let totalHeight = 0;
-            const distance = 300;
+            const distance = 500;
             const timer = setInterval(() => {
               window.scrollBy(0, distance);
               totalHeight += distance;
               if (totalHeight >= document.body.scrollHeight) {
                 clearInterval(timer);
                 window.scrollTo(0, 0);
-                setTimeout(resolve, 100);
+                setTimeout(resolve, 50);
               }
-            }, 100);
+            }, 50);
           });
         });
       }
@@ -62,18 +62,18 @@ const CONFIG = {
         staging: './MagnetoStaging/JobsStaging/JobsFiltros1',
         diff: './MagnetoDiferencias/JobsDiferencias/JobsFiltros1'
       },
-      captureAction: async (page) => {
+      captureAction: async (page, envName) => {
         console.log(`   🔍 Abriendo panel de filtros...`);
         try {
           await page.click('button:has-text("Search and Filter Posts")').catch(() => {});
-          await page.waitForTimeout(500);
+          await page.waitForTimeout(300);
           
           const filterInput = await page.$('input[placeholder*="Search"]');
           if (filterInput) {
             await filterInput.click();
           }
           
-          await page.waitForTimeout(2000);
+          await page.waitForTimeout(1000);
         } catch (error) {
           console.log(`   ⚠️  Error al abrir filtros: ${error.message}`);
         }
@@ -87,7 +87,7 @@ const CONFIG = {
         staging: './MagnetoStaging/JobsStaging/JobsOpciones',
         diff: './MagnetoDiferencias/JobsDiferencias/JobsOpciones'
       },
-      captureAction: async (page) => {
+      captureAction: async (page, envName) => {
         console.log(`   ⋮ Abriendo menú de opciones (3 puntos verticales)...`);
         try {
           const threeDotsButton = await page.$('button[data-slot="dropdown-menu-trigger"]').catch(() => null) ||
@@ -126,9 +126,73 @@ const CONFIG = {
             }
           }
           
-          await page.waitForTimeout(1500);
+          await page.waitForTimeout(800);
         } catch (error) {
           console.log(`   ⚠️  Error al abrir menú: ${error.message}`);
+        }
+      }
+    },
+    {
+      id: 'details',
+      name: 'Jobs Details',
+      outputDirs: {
+        baseline: './MagnetoAppBaseline/JobsBaseline/JobsDetails',
+        staging: './MagnetoStaging/JobsStaging/JobsDetails',
+        diff: './MagnetoDiferencias/JobsDiferencias/JobsDetails'
+      },
+      captureAction: async (page, envName) => {
+        console.log(`   🔗 Navegando a página de detalles del job...`);
+        try {
+          // Determinar el selector según el ambiente
+          let targetUrl;
+          
+          if (envName === 'Producción') {
+            targetUrl = 'https://app.magnetohr.com/company/jobs/details/8550';
+          } else {
+            targetUrl = 'https://stagingfront.magnetohr.com/en/company/jobs/details/8521';
+          }
+          
+          // Navegar directamente (más rápido y confiable)
+          console.log(`   🔗 Navegando directamente a ${targetUrl}...`);
+          await page.goto(targetUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
+          await page.waitForTimeout(1000);
+          await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
+          
+          // Scroll optimizado en la página de detalles para cargar contenido lazy
+          await page.evaluate(async () => {
+            await new Promise((resolve) => {
+              let totalHeight = 0;
+              const distance = 500;
+              const timer = setInterval(() => {
+                window.scrollBy(0, distance);
+                totalHeight += distance;
+                if (totalHeight >= document.body.scrollHeight) {
+                  clearInterval(timer);
+                  window.scrollTo(0, 0);
+                  setTimeout(resolve, 50);
+                }
+              }, 50);
+            });
+          });
+          
+          await page.waitForTimeout(500);
+          
+        } catch (error) {
+          console.log(`   ⚠️  Error al navegar a detalles: ${error.message}`);
+          console.log(`   🔄 Intentando navegación directa...`);
+          
+          try {
+            const targetUrl = envName === 'Producción' 
+              ? 'https://app.magnetohr.com/company/jobs/details/8550'
+              : 'https://stagingfront.magnetohr.com/en/company/jobs/details/8521';
+            
+            await page.goto(targetUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
+            await page.waitForTimeout(1000);
+            await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
+            console.log(`   ✓ Navegación directa exitosa`);
+          } catch (navError) {
+            console.log(`   ❌ Error en navegación directa: ${navError.message}`);
+          }
         }
       }
     }
@@ -156,6 +220,7 @@ async function login(page, url, jobsUrl, envName, maxRetries = 3) {
       await page.fill('input[type="password"]', CONFIG.credentials.password);
       await page.waitForTimeout(500);
       
+      // Click en submit
       await page.click('button[type="submit"]');
       console.log(`   ✓ Credenciales enviadas`);
       
@@ -198,16 +263,14 @@ async function login(page, url, jobsUrl, envName, maxRetries = 3) {
 /**
  * Navega y prepara la página según el componente
  */
-async function navigateToJobs(page, jobsUrl, component) {
+async function navigateToJobs(page, jobsUrl, component, envName) {
   console.log(`\n📄 Preparando página de Jobs (${component.name})...`);
   
-  for (let i = 0; i < 2; i++) {
-    await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
-    await page.waitForTimeout(1000);
-  }
+  await page.waitForLoadState('domcontentloaded', { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(500);
   
   // Ejecutar acción específica del componente
-  await component.captureAction(page);
+  await component.captureAction(page, envName);
   
   // Forzar opacidad y quitar animaciones
   await page.evaluate(() => {
@@ -222,7 +285,7 @@ async function navigateToJobs(page, jobsUrl, component) {
     });
   });
   
-  await page.waitForTimeout(1000);
+  await page.waitForTimeout(300);
   console.log(`   ✅ Página preparada`);
 }
 
@@ -245,11 +308,12 @@ async function captureScreenshots(page, environment, component) {
     console.log(`\n   📱 Capturando ${viewport.name} (${viewport.width}x${viewport.height})...`);
     
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(500);
     
+    // Scroll optimizado más rápido
     await page.evaluate(async () => {
-      const scrollStep = 300;
-      const scrollDelay = 100;
+      const scrollStep = 500;
+      const scrollDelay = 50;
       const maxScroll = document.documentElement.scrollHeight;
       
       for (let i = 0; i < maxScroll; i += scrollStep) {
@@ -258,10 +322,10 @@ async function captureScreenshots(page, environment, component) {
       }
       
       window.scrollTo(0, 0);
-      await new Promise(resolve => setTimeout(resolve, 500));
+      await new Promise(resolve => setTimeout(resolve, 200));
     });
     
-    // Forzar visibilidad completa
+    // Forzar visibilidad completa y optimizar
     await page.evaluate(() => {
       document.querySelectorAll('*').forEach(el => {
         const style = window.getComputedStyle(el);
@@ -278,11 +342,17 @@ async function captureScreenshots(page, environment, component) {
       });
     });
     
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(300);
     
     // Nombre descriptivo
     const envPrefix = environment === 'baseline' ? 'MagnetoAppBaseline' : 'MagnetoStaging';
-    const componentName = component.id === 'vista-general' ? 'JobsVistaGeneral' : 'JobsFiltros1';
+    const componentNameMap = {
+      'vista-general': 'JobsVistaGeneral',
+      'filtros-1': 'JobsFiltros1',
+      'opciones': 'JobsOpciones',
+      'details': 'JobsDetails'
+    };
+    const componentName = componentNameMap[component.id] || 'JobsFiltros1';
     const filename = `${envPrefix}_JobsBaseline_${componentName}_${viewport.name}.png`;
     const viewportDir = path.join(outputDir, viewport.name);
     const filepath = path.join(viewportDir, filename);
@@ -311,7 +381,13 @@ function compareImages(baselinePath, stagingPath, viewport, component) {
     fs.mkdirSync(diffDir, { recursive: true });
   }
   
-  const componentName = component.id === 'vista-general' ? 'JobsVistaGeneral' : 'JobsFiltros1';
+  const componentNameMap = {
+    'vista-general': 'JobsVistaGeneral',
+    'filtros-1': 'JobsFiltros1',
+    'opciones': 'JobsOpciones',
+    'details': 'JobsDetails'
+  };
+  const componentName = componentNameMap[component.id] || 'JobsFiltros1';
   const diffFilename = `MagnetoDiferencias_JobsDiferencias_${componentName}_${viewport}.png`;
   const diffPath = path.join(diffDir, diffFilename);
   
@@ -1194,7 +1270,7 @@ async function main() {
       const pageProd = await contextProd.newPage();
       
       await login(pageProd, CONFIG.production.url, CONFIG.production.jobsUrl, CONFIG.production.name);
-      await navigateToJobs(pageProd, CONFIG.production.jobsUrl, component);
+      await navigateToJobs(pageProd, CONFIG.production.jobsUrl, component, CONFIG.production.name);
       baselineScreenshots = await captureScreenshots(pageProd, 'baseline', component);
       
       await contextProd.close();
@@ -1205,7 +1281,7 @@ async function main() {
       const pageStaging = await contextStaging.newPage();
       
       await login(pageStaging, CONFIG.staging.url, CONFIG.staging.jobsUrl, CONFIG.staging.name);
-      await navigateToJobs(pageStaging, CONFIG.staging.jobsUrl, component);
+      await navigateToJobs(pageStaging, CONFIG.staging.jobsUrl, component, CONFIG.staging.name);
       stagingScreenshots = await captureScreenshots(pageStaging, 'staging', component);
       
       await contextStaging.close();

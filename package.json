@@ -9,6 +9,7 @@
     "test:vista-general": "node ScriptsVRT/Jobs/ScriptJobsVistaGeneral.js",
     "test:filtros": "node ScriptsVRT/Jobs/ScriptJobsFiltros1.js",
     "test:opciones": "node ScriptsVRT/Jobs/ScriptJobsOpciones.js",
+    "test:details": "node ScriptsVRT/Jobs/ScriptJobsDetails.js",
     "test-old": "node ScriptsVRT/visual-regression.js",
     "compare-card": "node ScriptsVRT/compare-card.js",
     "compare-badge": "node ScriptsVRT/compare-active-badge.js",
